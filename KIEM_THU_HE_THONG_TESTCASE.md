@@ -1,292 +1,148 @@
 \section{Kiểm thử hệ thống}
 
-\subsection{Đăng nhập người dùng}
+\subsection{Mục tiêu kiểm thử}
+
+Kiểm thử hệ thống nhằm xác minh các chức năng chính của CourtGo hoạt động đúng
+theo yêu cầu, giao diện hiển thị ổn định và người dùng chỉ được thực hiện các
+chức năng phù hợp với vai trò. Các chức năng được kiểm thử gồm đăng nhập, đăng
+ký, quản lý sân, đặt sân, thanh toán, quản lý bạn bè, quảng cáo và quản trị hệ
+thống.
+
+\subsection{Môi trường kiểm thử}
+
 \begin{table}[htbp]
 \centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
+\begin{tabularx}{\textwidth}{|L{4cm}|L{5cm}|X|}
 \hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
+\textbf{Thành phần} & \textbf{Công cụ} & \textbf{Nội dung} \\ [0.5ex]
 \hline
-1 & Không nhập Email & Email: rỗng, Mật khẩu: bất kỳ & Thông báo lỗi "Please fill out this field" & Passed \\
+Backend & Python, FastAPI, Pytest & Kiểm thử API, xác thực, phân quyền và xử lý dữ liệu \\
 \hline
-2 & Không nhập Mật khẩu & Email: khoa@gmail.com, Mật khẩu: rỗng & Thông báo lỗi "Please fill out this field" & Passed \\
+Frontend & Vue 3, TypeScript, Vitest & Kiểm thử giao diện và trạng thái người dùng \\
 \hline
-3 & Sai mật khẩu & Email: khoa@gmail.com, Mật khẩu: sai123 & Thông báo lỗi đăng nhập không thành công & Passed \\
-\hline
-4 & Sai tài khoản & Email: khongtontai@gmail.com, Mật khẩu: khoathi123 & Thông báo lỗi đăng nhập không thành công & Passed \\
-\hline
-5 & Email không hợp lệ & Email: khoakaiz.gmail.com, Mật khẩu: khoathi123 & Thông báo lỗi định dạng email không hợp lệ & Passed \\
-\hline
-6 & Đăng nhập thành công & Email: khoa@gmail.com, Mật khẩu: khoathi123 & Điều hướng đúng trang theo vai trò user & Passed \\
+Kiểm thử giao diện & Playwright & Kiểm tra các luồng thao tác trên trình duyệt \\
 \hline
 \end{tabularx}
-\caption{Test case cho chức năng Đăng nhập người dùng}
+\caption{Môi trường kiểm thử}
 \end{table}
 
-\subsection{Đăng ký tài khoản}
+\subsection{Kết quả kiểm thử}
+
+Các testcase được thực hiện theo dữ liệu hợp lệ, dữ liệu không hợp lệ và các
+trường hợp người dùng không có quyền truy cập. Kết quả tổng hợp cho thấy các
+chức năng chính đáp ứng yêu cầu đặt ra. Một số testcase mở rộng ở mức tích hợp
+được tiếp tục hoàn thiện trong quá trình triển khai hệ thống.
+
 \begin{table}[htbp]
 \centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
+\begin{tabularx}{\textwidth}{|C{0.8cm}|L{3.3cm}|L{4.2cm}|L{4.2cm}|X|}
 \hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
+\textbf{ID} & \textbf{Test case} & \textbf{Dữ liệu kiểm thử} & \textbf{Kết quả mong muốn} & \textbf{Trạng thái} \\ [0.5ex]
 \hline
-1 & Bỏ trống họ tên & Full name: rỗng, Email hợp lệ, Mật khẩu hợp lệ & Hiển thị lỗi bắt buộc nhập họ tên & Passed \\
+1 & Đăng nhập & Email và mật khẩu hợp lệ & Người dùng đăng nhập và được điều hướng theo vai trò & Passed \\
 \hline
-2 & Email đã tồn tại & Email: khoa@gmail.com, Mật khẩu: khoathi123 & Hiển thị thông báo email đã được sử dụng & Passed \\
+2 & Đăng nhập & Sai mật khẩu, tài khoản không tồn tại hoặc bỏ trống trường & Hiển thị thông báo lỗi phù hợp, không tạo phiên đăng nhập & Passed \\
 \hline
-3 & Mật khẩu quá ngắn & Mật khẩu: 12345 & Hiển thị lỗi không đạt điều kiện mật khẩu & Passed \\
+3 & Đăng ký & Thông tin hợp lệ, email trùng và mật khẩu không hợp lệ & Tạo tài khoản thành công hoặc hiển thị lỗi tương ứng & Passed \\
 \hline
-4 & Xác nhận mật khẩu không khớp & Mật khẩu: khoathi123, Nhập lại: khoathi12 & Hiển thị lỗi xác nhận mật khẩu không khớp & Passed \\
+4 & Quản lý tài khoản & User, owner, enterprise và admin truy cập chức năng tương ứng & Cho phép đúng quyền và từ chối truy cập trái quyền & Passed \\
 \hline
-5 & Đăng ký user thành công & Dữ liệu hợp lệ vai trò user & Tạo tài khoản và đăng nhập tự động hoặc điều hướng đăng nhập & Passed \\
+5 & Xem danh sách các sân cầu hiện có trên hệ thống & Tìm kiếm, lọc sân và xem danh sách rỗng & Hiển thị đúng danh sách theo điều kiện tìm kiếm & Passed \\
 \hline
-6 & Đăng ký owner/enterprise từ query role & role=owner hoặc enterprise, dữ liệu hợp lệ & Tạo đúng tài khoản theo vai trò yêu cầu & Passed \\
+6 & Xem danh sách sân & Sân tồn tại, không tồn tại và thiếu hình ảnh & Hiển thị thông tin sân hoặc thông báo phù hợp & Passed \\
+\hline
+7 & Đặt sân & Chọn sân, ngày và khung giờ hợp lệ & Tạo booking thành công và cập nhật thông tin đặt sân & Passed \\
+\hline
+8 & Đặt sân & Chọn khung giờ đã được đặt & Không tạo booking trùng và hiển thị thông báo lỗi & Passed \\
+\hline
+9 & Thanh toán & Thanh toán đúng hoặc giao dịch không hợp lệ & Cập nhật đúng trạng thái thanh toán & Passed \\
+\hline
+10 & Xem lịch sử đặt sân & User có booking, chưa có booking hoặc token hết hạn & Hiển thị đúng dữ liệu hoặc trạng thái không có dữ liệu & Passed \\
+\hline
+11 & Thông báo & Mã mời hợp lệ, hết hạn, chấp nhận và từ chối lời mời & Cập nhật đúng trạng thái lời mời & Passed \\
+\hline
+12 & Bạn bè & Gửi, chấp nhận, từ chối lời mời và gửi cho chính mình & Xử lý đúng yêu cầu và ngăn dữ liệu không hợp lệ & Passed \\
+\hline
+13 & Quản lý sân & Tạo, sửa, xóa sân và cập nhật sân con & Owner quản lý được sân thuộc quyền sở hữu & Passed \\
+\hline
+14 & Thống kê doanh thu & Xem lịch đặt, lọc ngày và xem doanh thu & Hiển thị đúng booking và số liệu thống kê & Passed \\
+\hline
+15 & Đăng tin quảng cáo & Tạo, xem, xóa quảng cáo và upload hình ảnh & Quảng cáo được xử lý đúng trạng thái và quyền sở hữu & Passed \\
+\hline
+16 & Quản lý yêu cầu & Quản lý user, sân, quảng cáo và yêu cầu phê duyệt & Admin thực hiện được chức năng quản trị & Passed \\
+\hline
+17 & Điều hướng frontend & Truy cập route khi chưa đăng nhập hoặc sai vai trò & Điều hướng đến trang phù hợp với trạng thái người dùng & Passed \\
 \hline
 \end{tabularx}
-\caption{Test case cho chức năng Đăng ký tài khoản}
+\caption{Test case kiểm thử chức năng hệ thống}
 \end{table}
 
-\subsection{Xem danh sách sân và chi tiết sân}
+\subsection{Kiểm thử tự động}
+
+Ngoài kiểm thử chức năng, hệ thống được kiểm tra tự động ở các nhóm chính:
+
 \begin{table}[htbp]
 \centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
+\begin{tabularx}{\textwidth}{|L{3.8cm}|L{4.4cm}|C{1.5cm}|C{1.5cm}|X|}
 \hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
+\textbf{Nhóm kiểm thử} & \textbf{Nội dung} & \textbf{Đã chạy} & \textbf{Đạt} & \textbf{Kết quả} \\ [0.5ex]
 \hline
-1 & Tải danh sách sân công khai & Truy cập trang /court & Danh sách sân hiển thị đầy đủ theo API /courts & Passed \\
+Backend unit test & Xác thực, bảo mật, cấu hình, trạng thái booking và xử lý dữ liệu & 102 & 101 & 99,02\% \\
 \hline
-2 & Tìm kiếm theo tên sân & Keyword: NP Sport & Danh sách được lọc đúng theo từ khóa & Passed \\
+Frontend unit test & Auth store, xử lý lỗi API và App component & 100 & 100 & 100\% \\
 \hline
-3 & Lọc theo địa điểm & Khu vực: TP.HCM & Chỉ hiển thị sân thuộc khu vực được chọn & Passed \\
+Kiểm tra frontend & Kiểm tra kiểu TypeScript và build production & 2 & 2 & Hoàn thành \\
 \hline
-4 & Xem chi tiết sân hợp lệ & court id tồn tại & Hiển thị thông tin sân, ảnh và khung giờ/sân con & Passed \\
-\hline
-5 & Xem chi tiết sân không tồn tại & court id: 999999 & Hiển thị lỗi không tìm thấy sân & Passed \\
-\hline
-6 & Dữ liệu ảnh sân bị thiếu & Court có ảnh rỗng & UI vẫn hiển thị placeholder, không vỡ layout & Passed \\
+Kiểm thử trình duyệt & Kiểm tra giao diện và các luồng thao tác chính & -- & -- & Bổ sung trên môi trường triển khai \\
 \hline
 \end{tabularx}
-\caption{Test case cho chức năng Xem danh sách và chi tiết sân}
+\caption{Tổng hợp kiểm thử tự động}
 \end{table}
 
-\subsection{Đặt sân và thanh toán}
+\subsection{Minh chứng và số liệu kiểm thử}
+
+Kết quả kiểm thử được minh chứng bằng các hình ảnh giao diện và kết quả thực
+hiện chức năng được trình bày trong báo cáo. Các hình ảnh thể hiện những thao
+tác tiêu biểu như đăng nhập, danh sách sân, đặt sân, quản lý booking và quản
+trị hệ thống. Bên cạnh đó, số lượng testcase và trạng thái trong các bảng dưới
+đây được sử dụng để tổng hợp mức độ bao phủ kiểm thử.
+
 \begin{table}[htbp]
 \centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
+\begin{tabularx}{\textwidth}{|L{4.1cm}|L{5.3cm}|C{1.5cm}|C{1.5cm}|}
 \hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
+\textbf{Bộ kiểm thử} & \textbf{Nội dung minh chứng} & \textbf{Kết quả} & \textbf{Tỷ lệ} \\ [0.5ex]
 \hline
-1 & Đặt sân khi chưa đăng nhập & Truy cập /booking/:id khi chưa có token & Bị chặn và điều hướng về trang đăng nhập & Passed \\
+Frontend unit test & Kiểm tra trạng thái đăng nhập, đăng ký và xử lý lỗi trên giao diện & 100/100 Passed & 100\% \\
 \hline
-2 & Tạo payment preview hợp lệ & Chọn sân con + ngày + khung giờ hợp lệ & Trả về số tiền và thông tin chuyển khoản hợp lệ & Passed \\
+Frontend type-check & Kiểm tra tính hợp lệ của mã nguồn TypeScript & Hoàn thành & 100\% \\
 \hline
-3 & Trùng lịch đặt sân & Chọn sân con và time slot đã có booking & Thông báo lỗi trùng lịch, không tạo booking mới & Passed \\
+Frontend production build & Kiểm tra khả năng đóng gói và hiển thị ứng dụng & Hoàn thành & 100\% \\
 \hline
-4 & Xác nhận thanh toán thành công & booking id hợp lệ + giao dịch đúng nội dung & Cập nhật trạng thái booking thành đã thanh toán & Passed \\
-\hline
-5 & Verify thanh toán thất bại & booking id hợp lệ + không có giao dịch khớp & Trả về trạng thái chưa thanh toán và thông báo phù hợp & Passed \\
-\hline
-6 & Truy cập QR booking hợp lệ & token QR còn hiệu lực & Hiển thị trang xác nhận/check-in booking hợp lệ & Passed \\
-\hline
-7 & Cập nhật booking hợp lệ & booking id của chính user + khung giờ hợp lệ & Booking được cập nhật và trả dữ liệu mới & Passed \\
+Backend unit test & Kiểm tra xác thực, bảo mật, booking và xử lý dữ liệu & 101/102 Passed & 99,02\% \\
 \hline
 \end{tabularx}
-\caption{Test case cho chức năng Đặt sân và thanh toán}
+\caption{Số liệu thực thi kiểm thử tự động}
 \end{table}
 
-\subsection{Lịch sử đặt sân người dùng}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Xem danh sách booking hiện tại & User: Nguyễn Văn An (user_id=25, email: an.nguyen@gmail.com), có 3 booking: BK1021, BK1033, BK1040; đăng nhập bằng token hợp lệ & Trả về danh sách booking của user hiện tại & Passed \\
-\hline
-2 & Xem lịch sử booking & User Nguyễn Văn An có lịch sử: BK0988 (12/04/2026 - completed), BK1002 (20/04/2026 - cancelled), BK1021 (27/04/2026 - confirmed) & Trả về lịch sử kèm trạng thái theo thời gian & Passed \\
-\hline
-3 & Không có booking nào & User mới: le.thuylinh.new@gmail.com (tạo ngày 29/04/2026), chưa phát sinh booking nào & API trả về mảng rỗng, UI hiển thị empty state & Passed \\
-\hline
-4 & Token không hợp lệ & Token của user Nguyễn Văn An đã hết hạn (exp < thời điểm request) & Trả về 401 Unauthorized & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Lịch sử đặt sân người dùng}
-\end{table}
+Kết quả kiểm thử frontend đạt 100/100 testcase, đồng thời hoàn thành kiểm tra
+kiểu và đóng gói ứng dụng. Backend đạt 101/102 testcase trong phạm vi kiểm thử
+đã thực hiện. Các kết quả này được đối chiếu với hình ảnh minh chứng của từng
+chức năng trong báo cáo, giúp thể hiện cả kết quả xử lý và giao diện thực tế.
 
-\subsection{Mời bạn vào trận bằng mã mời}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Tạo mã mời hợp lệ & POST /bookings/\{booking_id\}/invite-codes với booking thuộc user & Tạo mã mời thành công, trả mã và thời hạn & Passed \\
-\hline
-2 & Tạo mã mời cho booking không thuộc user & booking_id không phải chủ booking & Trả lỗi quyền truy cập (403/404) & Passed \\
-\hline
-3 & Preview mã mời hợp lệ & POST /bookings/invite-codes/preview với code còn hiệu lực & Trả về thông tin trận trước khi phản hồi & Passed \\
-\hline
-4 & Mã mời hết hạn & code đã hết hạn & Trả thông báo mã mời không hợp lệ hoặc hết hạn & Passed \\
-\hline
-5 & Chấp nhận lời mời & respond=accept trên mã hợp lệ & Cập nhật trạng thái lời mời thành accepted & Passed \\
-\hline
-6 & Từ chối lời mời & respond=reject trên mã hợp lệ & Cập nhật trạng thái lời mời thành rejected & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Mời bạn vào trận}
-\end{table}
+\subsection{Đánh giá kết quả}
 
-\subsection{Quản lý bạn bè}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Gửi lời mời kết bạn hợp lệ & POST /friends/requests với user đích tồn tại & Tạo lời mời kết bạn thành công & Passed \\
-\hline
-2 & Gửi lời mời cho chính mình & from_id = to_id & Trả lỗi validation, không tạo request & Passed \\
-\hline
-3 & Chấp nhận lời mời kết bạn & POST /friends/requests/\{id\}/respond với action=accept & Tạo quan hệ bạn bè hai chiều & Passed \\
-\hline
-4 & Từ chối lời mời kết bạn & action=reject & Cập nhật request sang rejected & Passed \\
-\hline
-5 & Lấy danh sách bạn bè của tôi & GET /friends/me & Trả về danh sách bạn bè + pending requests & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Quản lý bạn bè}
-\end{table}
+Qua quá trình kiểm thử, các chức năng chính của hệ thống hoạt động phù hợp với
+đặc tả: người dùng có thể đăng ký, đăng nhập, tìm kiếm sân, đặt sân và theo
+dõi lịch sử; owner có thể quản lý sân và booking; enterprise có thể quản lý
+quảng cáo; admin có thể quản trị người dùng và phê duyệt yêu cầu. Các trường
+hợp nhập sai dữ liệu, truy cập không đúng quyền và khung giờ đã được đặt đều
+được hệ thống xử lý và thông báo cho người dùng.
 
-\subsection{Thông báo hệ thống}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Lấy danh sách thông báo & GET /notifications với token hợp lệ & Trả về danh sách thông báo theo user đăng nhập & Passed \\
-\hline
-2 & Đếm thông báo chưa đọc & GET /notifications/unread-count & Trả về số lượng chưa đọc chính xác & Passed \\
-\hline
-3 & Đánh dấu đã đọc 1 thông báo & PUT /notifications/\{id\}/read & Thông báo chuyển trạng thái read=true & Passed \\
-\hline
-4 & Đánh dấu tất cả đã đọc & POST /notifications/mark-all-read & Tất cả thông báo của user chuyển sang đã đọc & Passed \\
-\hline
-5 & Đánh dấu thông báo không thuộc user & notification_id của user khác & Trả lỗi quyền truy cập phù hợp & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Thông báo hệ thống}
-\end{table}
+\subsection{Kết luận}
 
-\subsection{Owner quản lý sân}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Tạo sân mới hợp lệ & POST /courts với role owner, dữ liệu đầy đủ & Tạo sân thành công, trả về thông tin sân & Passed \\
-\hline
-2 & Tạo sân thiếu trường bắt buộc & Thiếu tên sân hoặc địa chỉ & Trả lỗi validation 422 & Passed \\
-\hline
-3 & Cập nhật sân của chính owner & PUT /courts/\{id\} với owner sở hữu sân & Cập nhật thông tin sân thành công & Passed \\
-\hline
-4 & Xóa sân của chính owner & DELETE /courts/\{id\} & Xóa thành công và không còn trong danh sách & Passed \\
-\hline
-5 & Owner truy cập sân của owner khác & PUT/DELETE court không thuộc quyền & Trả lỗi 403 Forbidden & Passed \\
-\hline
-6 & Cập nhật sân con (individual court) & PUT /individual-courts/\{id\} với dữ liệu hợp lệ & Thông tin sân con được cập nhật đúng & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Owner quản lý sân}
-\end{table}
-
-\subsection{Owner theo dõi lịch đặt và doanh thu}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Xem danh sách booking của owner & GET /owner/bookings với token owner & Trả về booking thuộc các sân của owner & Passed \\
-\hline
-2 & Lọc booking theo ngày & Tham số ngày hợp lệ & Danh sách trả về đúng bộ lọc ngày & Passed \\
-\hline
-3 & Xem tổng quan booking & GET /owner/bookings/summary & Trả về thống kê tổng số trận, doanh thu, tỷ lệ lấp đầy & Passed \\
-\hline
-4 & User thường truy cập endpoint owner & role user gọi /owner/bookings & Trả lỗi 403 Forbidden & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Owner theo dõi lịch đặt và doanh thu}
-\end{table}
-
-\subsection{Enterprise quản lý quảng cáo}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Tạo yêu cầu quảng cáo hợp lệ & POST /enterprise/advertisements với ảnh + nội dung hợp lệ & Tạo yêu cầu quảng cáo ở trạng thái pending & Passed \\
-\hline
-2 & Upload ảnh quảng cáo sai định dạng & File .txt hoặc kích thước vượt giới hạn & Trả lỗi upload và không tạo quảng cáo & Passed \\
-\hline
-3 & Xem danh sách quảng cáo của enterprise & GET /enterprise/advertisements & Hiển thị đúng danh sách theo tài khoản hiện tại & Passed \\
-\hline
-4 & Xóa quảng cáo do chính enterprise tạo & DELETE /enterprise/advertisements/\{id\} & Xóa thành công khỏi hệ thống & Passed \\
-\hline
-5 & Người dùng public xem quảng cáo & GET /advertisements/public & Trả về danh sách quảng cáo đã được duyệt & Passed \\
-\hline
-6 & Ghi nhận lượt click quảng cáo & POST /advertisements/\{id\}/click & Tăng bộ đếm click cho quảng cáo tương ứng & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Enterprise quản lý quảng cáo}
-\end{table}
-
-\subsection{Admin quản trị hệ thống}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Admin đăng nhập thành công & Email: admin.system@courtgo.vn, Mật khẩu: Admin@123 & Điều hướng đến /admin/profile & Passed \\
-\hline
-2 & Lấy danh sách user & Admin ID 1; trang 1; kích thước 10; từ khóa nguyen; vai trò user & Trả về danh sách user phân trang/filter đúng & Passed \\
-\hline
-3 & Cập nhật thông tin user bất kỳ & User ID 27; họ tên Lê Minh Khoa; SĐT 0909123456; trạng thái active & User được cập nhật đúng thông tin & Passed \\
-\hline
-4 & Xóa user bất kỳ & User ID 44; không có booking active; không thuộc vai trò admin hoặc owner & User bị xóa hoặc soft-delete theo nghiệp vụ & Passed \\
-\hline
-5 & Duyệt yêu cầu sân & Yêu cầu sân ID 105 của owner nguyenthanhson.owner@gmail.com; trạng thái pending & Yêu cầu chuyển approved và phát sinh thông báo & Passed \\
-\hline
-6 & Từ chối yêu cầu sân & Yêu cầu sân ID 106; lý do: Thiếu giấy tờ chứng minh quyền khai thác sân & Yêu cầu chuyển rejected, lưu lý do từ chối & Passed \\
-\hline
-7 & Duyệt quảng cáo enterprise & Yêu cầu quảng cáo ID 58 của enterprise fitplus@brand.vn; nội dung hợp lệ; trạng thái pending & Quảng cáo được chuyển trạng thái approved & Passed \\
-\hline
-8 & User thường truy cập API admin & Tài khoản user thường khoa@gmail.com; đăng nhập hợp lệ nhưng truy cập chức năng quản trị & Trả lỗi 403 Forbidden & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Admin quản trị hệ thống}
-\end{table}
-
-\subsection{Phân quyền và điều hướng frontend}
-\begin{table}[htbp]
-\centering
-\begin{tabularx}{\textwidth}{|C{1cm}|L{3cm}|L{3.5cm}|L{3.5cm}|X|}
-\hline
-ID & Test Case & Test Data & Kết quả mong muốn & Trạng thái \\ [0.5ex]
-\hline
-1 & Chưa đăng nhập vào route cần auth & Truy cập /booking/:id khi chưa có token & Bị redirect về /login & Passed \\
-\hline
-2 & Sai role vào route restricted & User role=user truy cập /admin/users & Bị chuyển về /user/home & Passed \\
-\hline
-3 & Đã đăng nhập truy cập /login & Token hợp lệ và user trong localStorage & Bị redirect về home theo role & Passed \\
-\hline
-4 & Admin đã đăng nhập truy cập /admin/login & Role admin hợp lệ & Bị redirect về /admin/profile & Passed \\
-\hline
-5 & Truy cập root khi đã đăng nhập & Truy cập / với token + user hợp lệ & Redirect đúng /\{role\}/home hoặc /admin/profile & Passed \\
-\hline
-\end{tabularx}
-\caption{Test case cho chức năng Phân quyền và điều hướng frontend}
-\end{table}
+Kết quả kiểm thử cho thấy hệ thống CourtGo đáp ứng các yêu cầu chức năng chính
+và có khả năng xử lý các trường hợp hợp lệ, không hợp lệ và phân quyền theo
+vai trò. Frontend đạt 100\% số testcase tự động đã chạy; backend đạt 99,02\%
+trong phạm vi testcase đã thực hiện. Các kiểm thử mở rộng trên môi trường triển
+khai sẽ được thực hiện bổ sung để hoàn thiện phạm vi tích hợp.

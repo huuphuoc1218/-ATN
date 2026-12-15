@@ -34,6 +34,7 @@ interface ChartPoint {
 
 interface OwnerCourt {
   id: number
+  name: string
   opening_time?: string | null
   closing_time?: string | null
 }
@@ -60,6 +61,7 @@ const revenueData = ref<RevenueStats>({
 
 const chartData = ref<ChartPoint[]>([])
 const ownerOpenRanges = ref<TimeRange[]>([])
+const ownerCourts = ref<OwnerCourt[]>([])
 
 const toLocalDateString = (date: Date): string => {
   const year = date.getFullYear()
@@ -84,14 +86,32 @@ const parseLocalDate = (dateText: string): Date => {
 // Filter states
 const timeFilter = ref<'day' | 'month' | 'year'>('month')
 const selectedDate = ref(toLocalDateString(new Date()))
-const selectedMonth = ref(
-  `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
-)
+const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+const selectedStartMonth = ref(currentMonth)
+const selectedEndMonth = ref(currentMonth)
+const selectedCourtId = ref<number | null>(null)
 const selectedYear = ref(new Date().getFullYear().toString())
 const isLoading = ref(false)
 const loadError = ref('')
 const isExportingPdf = ref(false)
 const toast = useToast()
+
+const isMonthRangeValid = computed(() => {
+  const isValidMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+  return (
+    isValidMonth(selectedStartMonth.value) &&
+    isValidMonth(selectedEndMonth.value) &&
+    selectedStartMonth.value <= selectedEndMonth.value
+  )
+})
+
+const selectedCourtName = computed(() => {
+  if (selectedCourtId.value === null) return 'All courts'
+  return (
+    ownerCourts.value.find((court) => court.id === selectedCourtId.value)?.name ??
+    `Court #${selectedCourtId.value}`
+  )
+})
 
 const getSelectedDateRange = (): DateRange => {
   if (timeFilter.value === 'day') {
@@ -100,20 +120,10 @@ const getSelectedDateRange = (): DateRange => {
   }
 
   if (timeFilter.value === 'month') {
-    const fallbackMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
-    const [yearStr, monthStr] = (selectedMonth.value || fallbackMonth).split('-')
-    const year = Number(yearStr)
-    const month = Number(monthStr)
-
-    if (!Number.isFinite(year) || !Number.isFinite(month)) {
-      const now = new Date()
-      const start = new Date(now.getFullYear(), now.getMonth(), 1)
-      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-      return { startDate: toLocalDateString(start), endDate: toLocalDateString(end) }
-    }
-
-    const start = new Date(year, month - 1, 1)
-    const end = new Date(year, month, 0)
+    const [startYear, startMonth] = selectedStartMonth.value.split('-').map(Number)
+    const [endYear, endMonth] = selectedEndMonth.value.split('-').map(Number)
+    const start = new Date(startYear, startMonth - 1, 1)
+    const end = new Date(endYear, endMonth, 0)
     return { startDate: toLocalDateString(start), endDate: toLocalDateString(end) }
   }
 
@@ -126,6 +136,24 @@ const getSelectedDateRange = (): DateRange => {
 const getPreviousDateRange = ({ startDate, endDate }: DateRange): DateRange => {
   const start = parseLocalDate(startDate)
   const end = parseLocalDate(endDate)
+
+  if (timeFilter.value === 'month') {
+    const monthCount =
+      (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth() + 1
+    const previousEnd = new Date(start)
+    previousEnd.setDate(0)
+    const previousStart = new Date(
+      previousEnd.getFullYear(),
+      previousEnd.getMonth() - monthCount + 1,
+      1,
+    )
+
+    return {
+      startDate: toLocalDateString(previousStart),
+      endDate: toLocalDateString(previousEnd),
+    }
+  }
+
   const dayCount = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1)
 
   const prevEnd = new Date(start)
@@ -156,8 +184,13 @@ const loadOwnerOpenRanges = async () => {
   try {
     const response = await axios.get('/courts/my')
     const courts: OwnerCourt[] = response.data || []
+    ownerCourts.value = courts
+    const selectedVenue = selectedCourtId.value
+      ? courts.find((court) => court.id === selectedCourtId.value)
+      : null
+    const relevantCourts = selectedVenue ? [selectedVenue] : courts
 
-    ownerOpenRanges.value = courts
+    ownerOpenRanges.value = relevantCourts
       .map((court) => {
         const open = court.opening_time ? toMinutes(court.opening_time) : null
         const close = court.closing_time ? toMinutes(court.closing_time) : null
@@ -257,6 +290,7 @@ const getBookingsByRange = async ({ startDate, endDate }: DateRange): Promise<Bo
     params: {
       start_date: startDate,
       end_date: endDate,
+      court_id: selectedCourtId.value || undefined,
     },
   })
 
@@ -264,6 +298,21 @@ const getBookingsByRange = async ({ startDate, endDate }: DateRange): Promise<Bo
 }
 
 const fetchRevenueData = async () => {
+  if (timeFilter.value === 'month' && !isMonthRangeValid.value) {
+    loadError.value = 'The start month must be earlier than or equal to the end month.'
+    revenueData.value = {
+      total: 0,
+      bookings: 0,
+      averagePerBooking: 0,
+      growth: 0,
+      bookingsGrowth: 0,
+      completedBookings: 0,
+      cancelledBookings: 0,
+    }
+    chartData.value = []
+    return
+  }
+
   isLoading.value = true
   loadError.value = ''
 
@@ -410,12 +459,29 @@ const exportReport = async () => {
       color: [34, 197, 94],
     })
 
-    addText(`${currentRange.startDate} to ${currentRange.endDate}`, titleX, cursorY + 16, {
+    addText(`Period: ${currentRange.startDate} to ${currentRange.endDate}`, titleX, cursorY + 16, {
       size: 10,
       color: [71, 85, 105],
     })
 
-      addText(`Generated: ${toLocalDateString(new Date())}`, titleX, cursorY + 22, {
+    addText(
+      timeFilter.value === 'month'
+        ? `Months: ${selectedStartMonth.value} to ${selectedEndMonth.value}`
+        : `View: ${timeFilter.value}`,
+      titleX,
+      cursorY + 22,
+      {
+        size: 9,
+        color: [71, 85, 105],
+      },
+    )
+
+    addText(`Court complex: ${selectedCourtName.value}`, titleX, cursorY + 28, {
+      size: 9,
+      color: [71, 85, 105],
+    })
+
+    addText(`Generated: ${toLocalDateString(new Date())}`, titleX, cursorY + 34, {
       size: 9,
       color: [107, 114, 128],
     })
@@ -649,7 +715,17 @@ const maxChartValue = computed(() => {
   return max > 0 ? max : 1
 })
 
-watch([timeFilter, selectedDate, selectedMonth, selectedYear], fetchRevenueData)
+watch(
+  [
+    timeFilter,
+    selectedDate,
+    selectedStartMonth,
+    selectedEndMonth,
+    selectedYear,
+    selectedCourtId,
+  ],
+  fetchRevenueData,
+)
 onMounted(fetchRevenueData)
 </script>
 
@@ -691,14 +767,26 @@ onMounted(fetchRevenueData)
         </div>
       </div>
 
-      <div class="date-selector">
-        <input v-if="timeFilter === 'day'" v-model="selectedDate" type="date" class="date-input" />
+      <div v-if="timeFilter === 'month'" class="date-selector month-range-selector">
+        <label for="start-month">From</label>
         <input
-          v-else-if="timeFilter === 'month'"
-          v-model="selectedMonth"
+          id="start-month"
+          v-model="selectedStartMonth"
           type="month"
+          :max="selectedEndMonth"
           class="date-input"
         />
+        <label for="end-month">To</label>
+        <input
+          id="end-month"
+          v-model="selectedEndMonth"
+          type="month"
+          :min="selectedStartMonth"
+          class="date-input"
+        />
+      </div>
+      <div v-else class="date-selector">
+        <input v-if="timeFilter === 'day'" v-model="selectedDate" type="date" class="date-input" />
         <input
           v-else
           v-model="selectedYear"
@@ -707,6 +795,16 @@ onMounted(fetchRevenueData)
           min="2020"
           :max="new Date().getFullYear()"
         />
+      </div>
+
+      <div class="filter-group court-filter">
+        <label class="filter-label" for="revenue-court-filter">Court complex:</label>
+        <select id="revenue-court-filter" v-model="selectedCourtId" class="date-input">
+          <option :value="null">All courts</option>
+          <option v-for="court in ownerCourts" :key="court.id" :value="court.id">
+            {{ court.name }}
+          </option>
+        </select>
       </div>
     </div>
 
@@ -769,7 +867,11 @@ onMounted(fetchRevenueData)
           />
           Revenue by Time Slot
         </h2>
-        <button class="export-btn" @click="exportReport" :disabled="isExportingPdf">
+        <button
+          class="export-btn"
+          @click="exportReport"
+          :disabled="isExportingPdf || !isMonthRangeValid"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -896,6 +998,22 @@ onMounted(fetchRevenueData)
 
 .date-selector {
   margin-left: auto;
+}
+
+.month-range-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #374151;
+  font-weight: 600;
+}
+
+.month-range-selector .date-input {
+  width: auto;
+}
+
+.court-filter select {
+  max-width: 260px;
 }
 
 .date-input {
@@ -1167,6 +1285,20 @@ onMounted(fetchRevenueData)
     margin-left: 0;
     width: 100%;
     justify-content: space-between;
+  }
+
+  .month-range-selector {
+    gap: 4px;
+  }
+
+  .month-range-selector .date-input {
+    min-width: 0;
+    flex: 1;
+    padding: 8px;
+  }
+
+  .court-filter {
+    width: 100%;
   }
 
   .date-input {
